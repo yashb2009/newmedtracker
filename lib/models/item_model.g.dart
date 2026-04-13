@@ -37,23 +37,28 @@ const ItemSchema = CollectionSchema(
       name: r'imagePath',
       type: IsarType.string,
     ),
-    r'lastModified': PropertySchema(
+    r'indication': PropertySchema(
       id: 4,
+      name: r'indication',
+      type: IsarType.string,
+    ),
+    r'lastModified': PropertySchema(
+      id: 5,
       name: r'lastModified',
       type: IsarType.dateTime,
     ),
     r'style': PropertySchema(
-      id: 5,
+      id: 6,
       name: r'style',
       type: IsarType.string,
     ),
     r'uniqueId': PropertySchema(
-      id: 6,
+      id: 7,
       name: r'uniqueId',
       type: IsarType.string,
     ),
     r'valuation': PropertySchema(
-      id: 7,
+      id: 8,
       name: r'valuation',
       type: IsarType.string,
     )
@@ -134,6 +139,7 @@ int _itemEstimateSize(
   bytesCount += 3 + object.category.length * 3;
   bytesCount += 3 + object.description.length * 3;
   bytesCount += 3 + object.imagePath.length * 3;
+  bytesCount += 3 + object.indication.length * 3;
   bytesCount += 3 + object.style.length * 3;
   bytesCount += 3 + object.uniqueId.length * 3;
   bytesCount += 3 + object.valuation.length * 3;
@@ -150,10 +156,11 @@ void _itemSerialize(
   writer.writeDateTime(offsets[1], object.dateCreated);
   writer.writeString(offsets[2], object.description);
   writer.writeString(offsets[3], object.imagePath);
-  writer.writeDateTime(offsets[4], object.lastModified);
-  writer.writeString(offsets[5], object.style);
-  writer.writeString(offsets[6], object.uniqueId);
-  writer.writeString(offsets[7], object.valuation);
+  writer.writeString(offsets[4], object.indication);
+  writer.writeDateTime(offsets[5], object.lastModified);
+  writer.writeString(offsets[6], object.style);
+  writer.writeString(offsets[7], object.uniqueId);
+  writer.writeString(offsets[8], object.valuation);
 }
 
 Item _itemDeserialize(
@@ -166,13 +173,14 @@ Item _itemDeserialize(
     category: reader.readString(offsets[0]),
     description: reader.readString(offsets[2]),
     imagePath: reader.readString(offsets[3]),
-    style: reader.readString(offsets[5]),
-    valuation: reader.readString(offsets[7]),
+    indication: reader.readStringOrNull(offsets[4]) ?? '',
+    style: reader.readString(offsets[6]),
+    valuation: reader.readString(offsets[8]),
   );
   object.dateCreated = reader.readDateTime(offsets[1]);
   object.id = id;
-  object.lastModified = reader.readDateTime(offsets[4]);
-  object.uniqueId = reader.readString(offsets[6]);
+  object.lastModified = reader.readDateTime(offsets[5]);
+  object.uniqueId = reader.readString(offsets[7]);
   return object;
 }
 
@@ -192,12 +200,14 @@ P _itemDeserializeProp<P>(
     case 3:
       return (reader.readString(offset)) as P;
     case 4:
-      return (reader.readDateTime(offset)) as P;
+      return (reader.readStringOrNull(offset) ?? '') as P;
     case 5:
-      return (reader.readString(offset)) as P;
+      return (reader.readDateTime(offset)) as P;
     case 6:
       return (reader.readString(offset)) as P;
     case 7:
+      return (reader.readString(offset)) as P;
+    case 8:
       return (reader.readString(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -1125,6 +1135,136 @@ extension ItemQueryFilter on QueryBuilder<Item, Item, QFilterCondition> {
     });
   }
 
+  QueryBuilder<Item, Item, QAfterFilterCondition> indicationEqualTo(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'indication',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Item, Item, QAfterFilterCondition> indicationGreaterThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'indication',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Item, Item, QAfterFilterCondition> indicationLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'indication',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Item, Item, QAfterFilterCondition> indicationBetween(
+    String lower,
+    String upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'indication',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Item, Item, QAfterFilterCondition> indicationStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'indication',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Item, Item, QAfterFilterCondition> indicationEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'indication',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Item, Item, QAfterFilterCondition> indicationContains(
+      String value,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'indication',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Item, Item, QAfterFilterCondition> indicationMatches(
+      String pattern,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'indication',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Item, Item, QAfterFilterCondition> indicationIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'indication',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<Item, Item, QAfterFilterCondition> indicationIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'indication',
+        value: '',
+      ));
+    });
+  }
+
   QueryBuilder<Item, Item, QAfterFilterCondition> lastModifiedEqualTo(
       DateTime value) {
     return QueryBuilder.apply(this, (query) {
@@ -1619,6 +1759,18 @@ extension ItemQuerySortBy on QueryBuilder<Item, Item, QSortBy> {
     });
   }
 
+  QueryBuilder<Item, Item, QAfterSortBy> sortByIndication() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'indication', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Item, Item, QAfterSortBy> sortByIndicationDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'indication', Sort.desc);
+    });
+  }
+
   QueryBuilder<Item, Item, QAfterSortBy> sortByLastModified() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'lastModified', Sort.asc);
@@ -1729,6 +1881,18 @@ extension ItemQuerySortThenBy on QueryBuilder<Item, Item, QSortThenBy> {
     });
   }
 
+  QueryBuilder<Item, Item, QAfterSortBy> thenByIndication() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'indication', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Item, Item, QAfterSortBy> thenByIndicationDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'indication', Sort.desc);
+    });
+  }
+
   QueryBuilder<Item, Item, QAfterSortBy> thenByLastModified() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'lastModified', Sort.asc);
@@ -1806,6 +1970,13 @@ extension ItemQueryWhereDistinct on QueryBuilder<Item, Item, QDistinct> {
     });
   }
 
+  QueryBuilder<Item, Item, QDistinct> distinctByIndication(
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'indication', caseSensitive: caseSensitive);
+    });
+  }
+
   QueryBuilder<Item, Item, QDistinct> distinctByLastModified() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'lastModified');
@@ -1862,6 +2033,12 @@ extension ItemQueryProperty on QueryBuilder<Item, Item, QQueryProperty> {
   QueryBuilder<Item, String, QQueryOperations> imagePathProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'imagePath');
+    });
+  }
+
+  QueryBuilder<Item, String, QQueryOperations> indicationProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'indication');
     });
   }
 

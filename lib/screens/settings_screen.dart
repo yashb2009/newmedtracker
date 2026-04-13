@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../services/preferences_service.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -69,6 +70,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
+  Future<void> _openFeedbackForm() async {
+    final Uri url = Uri.parse('https://forms.gle/WhhmHwWuDW4dnBwh8');
+    if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Could not open feedback form'),
+            duration: Duration(seconds: 2),
+          ),
+        );
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -92,56 +107,64 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                 ),
 
-                // Video option
-                RadioListTile<String>(
-                  title: const Row(
-                    children: [
-                      Icon(Icons.videocam, color: Colors.green),
-                      SizedBox(width: 12),
-                      Text('Video (Recommended)'),
-                    ],
-                  ),
-                  subtitle: const Padding(
-                    padding: EdgeInsets.only(left: 40.0),
-                    child: Text(
-                      'Live camera stream with real-time OCR processing',
-                      style: TextStyle(fontSize: 12),
-                    ),
-                  ),
-                  value: PreferencesService.mediaTypeVideo,
-                  groupValue: _mediaType,
+                // Video and Image options
+                RadioGroup<String>(
                   onChanged: (value) {
                     if (value != null) {
                       _updateMediaType(value);
                     }
                   },
-                ),
-
-                const Divider(),
-
-                // Image option
-                RadioListTile<String>(
-                  title: const Row(
+                  child: Column(
                     children: [
-                      Icon(Icons.photo_camera, color: Colors.blue),
-                      SizedBox(width: 12),
-                      Text('Image'),
+                      // Video option
+                      ListTile(
+                        title: const Row(
+                          children: [
+                            Icon(Icons.videocam, color: Colors.green),
+                            SizedBox(width: 12),
+                            Text('Video (Recommended)'),
+                          ],
+                        ),
+                        subtitle: const Padding(
+                          padding: EdgeInsets.only(left: 40.0),
+                          child: Text(
+                            'Live camera stream with real-time OCR processing',
+                            style: TextStyle(fontSize: 12),
+                          ),
+                        ),
+                        leading: Radio<String>(
+                          value: PreferencesService.mediaTypeVideo,
+                          toggleable: _mediaType == PreferencesService.mediaTypeVideo,
+                        ),
+                        onTap: () => _updateMediaType(PreferencesService.mediaTypeVideo),
+                      ),
+
+                      const Divider(),
+
+                      // Image option
+                      ListTile(
+                        title: const Row(
+                          children: [
+                            Icon(Icons.photo_camera, color: Colors.blue),
+                            SizedBox(width: 12),
+                            Text('Image'),
+                          ],
+                        ),
+                        subtitle: const Padding(
+                          padding: EdgeInsets.only(left: 40.0),
+                          child: Text(
+                            'Take a photo or upload from gallery for OCR',
+                            style: TextStyle(fontSize: 12),
+                          ),
+                        ),
+                        leading: Radio<String>(
+                          value: PreferencesService.mediaTypeImage,
+                          toggleable: _mediaType == PreferencesService.mediaTypeImage,
+                        ),
+                        onTap: () => _updateMediaType(PreferencesService.mediaTypeImage),
+                      ),
                     ],
                   ),
-                  subtitle: const Padding(
-                    padding: EdgeInsets.only(left: 40.0),
-                    child: Text(
-                      'Take a photo or upload from gallery for OCR',
-                      style: TextStyle(fontSize: 12),
-                    ),
-                  ),
-                  value: PreferencesService.mediaTypeImage,
-                  groupValue: _mediaType,
-                  onChanged: (value) {
-                    if (value != null) {
-                      _updateMediaType(value);
-                    }
-                  },
                 ),
 
                 const Divider(height: 32),
@@ -212,6 +235,39 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
 
                 const SizedBox(height: 16),
+
+                // Feedback section
+                const Padding(
+                  padding: EdgeInsets.all(16.0),
+                  child: Text(
+                    'Feedback',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+
+                // Feedback form button
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                  child: ListTile(
+                    leading: Icon(Icons.feedback, color: Colors.blue.shade700),
+                    title: const Text('Send Feedback'),
+                    subtitle: const Text(
+                      'Share your thoughts and suggestions',
+                      style: TextStyle(fontSize: 12),
+                    ),
+                    trailing: const Icon(Icons.open_in_new),
+                    onTap: _openFeedbackForm,
+                    tileColor: Colors.blue.shade50,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
+                ),
+
+                const Divider(height: 32),
 
                 // Info section
                 Padding(

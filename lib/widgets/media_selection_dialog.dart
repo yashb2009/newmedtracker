@@ -15,18 +15,12 @@ class _MediaSelectionDialogState extends State<MediaSelectionDialog> {
   Widget build(BuildContext context) {
     return AlertDialog(
       title: const Text(
-        'Choose Capture Method',
-        style: TextStyle(fontWeight: FontWeight.bold),
+        'Choose Method',
+        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 36),
       ),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Text(
-            'How would you like to capture your medication information?',
-            style: TextStyle(fontSize: 14),
-          ),
-          const SizedBox(height: 20),
-
           // Image option
           InkWell(
             onTap: () => _handleSelection(PreferencesService.mediaTypeImage),
@@ -47,16 +41,8 @@ class _MediaSelectionDialogState extends State<MediaSelectionDialog> {
                         Text(
                           'Image',
                           style: TextStyle(
-                            fontSize: 16,
+                            fontSize: 24,
                             fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        SizedBox(height: 4),
-                        Text(
-                          'Take a photo or upload from gallery',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: Colors.grey,
                           ),
                         ),
                       ],
@@ -88,39 +74,25 @@ class _MediaSelectionDialogState extends State<MediaSelectionDialog> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(
-                          children: [
-                            Flexible(
-                              child: Text(
-                                'Video',
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ),
-                            SizedBox(width: 7),
-                            Chip(
-                              label: Text(
-                                'Recommended',
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  color: Colors.white,
-                                ),
-                              ),
-                              backgroundColor: Colors.green,
-                              padding: EdgeInsets.symmetric(horizontal: 4),
-                              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            ),
-                          ],
+                        Text(
+                          'Video',
+                          style: TextStyle(
+                            fontSize: 24,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                         SizedBox(height: 4),
-                        Text(
-                          'Live camera stream with OCR',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: Colors.grey,
+                        Chip(
+                          label: Text(
+                            'Recommended',
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: Colors.white,
+                            ),
                           ),
+                          backgroundColor: Colors.green,
+                          padding: EdgeInsets.symmetric(horizontal: 8),
+                          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         ),
                       ],
                     ),
@@ -147,7 +119,7 @@ class _MediaSelectionDialogState extends State<MediaSelectionDialog> {
               const Expanded(
                 child: Text(
                   'Do not ask me again',
-                  style: TextStyle(fontSize: 14),
+                  style: TextStyle(fontSize: 20),
                 ),
               ),
             ],
@@ -157,7 +129,10 @@ class _MediaSelectionDialogState extends State<MediaSelectionDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: const Text(
+            'Cancel',
+            style: TextStyle(fontSize: 20),
+          ),
         ),
       ],
     );

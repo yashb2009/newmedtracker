@@ -1,11 +1,11 @@
 {
   "roots": [
-    "MedTracker"
+    "med_tracker"
   ],
   "packages": [
     {
-      "name": "MedTracker",
-      "version": "1.0.0+1",
+      "name": "med_tracker",
+      "version": "1.0.0+2",
       "dependencies": [
         "camera",
         "cupertino_icons",
@@ -15,8 +15,10 @@
         "intl",
         "isar",
         "isar_flutter_libs",
+        "path",
         "path_provider",
         "shared_preferences",
+        "url_launcher",
         "uuid",
         "video_thumbnail"
       ],
@@ -127,8 +129,22 @@
       "dependencies": []
     },
     {
+      "name": "url_launcher",
+      "version": "6.3.2",
+      "dependencies": [
+        "flutter",
+        "url_launcher_android",
+        "url_launcher_ios",
+        "url_launcher_linux",
+        "url_launcher_macos",
+        "url_launcher_platform_interface",
+        "url_launcher_web",
+        "url_launcher_windows"
+      ]
+    },
+    {
       "name": "shared_preferences",
-      "version": "2.5.3",
+      "version": "2.5.4",
       "dependencies": [
         "flutter",
         "shared_preferences_android",
@@ -152,6 +168,11 @@
       ]
     },
     {
+      "name": "path",
+      "version": "1.9.1",
+      "dependencies": []
+    },
+    {
       "name": "path_provider",
       "version": "2.1.5",
       "dependencies": [
@@ -169,6 +190,13 @@
       "dependencies": [
         "flutter",
         "isar"
+      ]
+    },
+    {
+      "name": "video_thumbnail",
+      "version": "0.5.6",
+      "dependencies": [
+        "flutter"
       ]
     },
     {
@@ -242,11 +270,6 @@
       ]
     },
     {
-      "name": "path",
-      "version": "1.9.1",
-      "dependencies": []
-    },
-    {
       "name": "json_annotation",
       "version": "4.9.0",
       "dependencies": [
@@ -255,7 +278,7 @@
     },
     {
       "name": "image",
-      "version": "4.5.4",
+      "version": "4.6.0",
       "dependencies": [
         "archive",
         "meta",
@@ -297,7 +320,7 @@
     },
     {
       "name": "watcher",
-      "version": "1.1.4",
+      "version": "1.2.0",
       "dependencies": [
         "async",
         "path"
@@ -687,6 +710,64 @@
       ]
     },
     {
+      "name": "url_launcher_windows",
+      "version": "3.1.5",
+      "dependencies": [
+        "flutter",
+        "url_launcher_platform_interface"
+      ]
+    },
+    {
+      "name": "url_launcher_web",
+      "version": "2.4.1",
+      "dependencies": [
+        "flutter",
+        "flutter_web_plugins",
+        "url_launcher_platform_interface",
+        "web"
+      ]
+    },
+    {
+      "name": "url_launcher_platform_interface",
+      "version": "2.3.2",
+      "dependencies": [
+        "flutter",
+        "plugin_platform_interface"
+      ]
+    },
+    {
+      "name": "url_launcher_macos",
+      "version": "3.2.5",
+      "dependencies": [
+        "flutter",
+        "url_launcher_platform_interface"
+      ]
+    },
+    {
+      "name": "url_launcher_linux",
+      "version": "3.2.2",
+      "dependencies": [
+        "flutter",
+        "url_launcher_platform_interface"
+      ]
+    },
+    {
+      "name": "url_launcher_ios",
+      "version": "6.3.6",
+      "dependencies": [
+        "flutter",
+        "url_launcher_platform_interface"
+      ]
+    },
+    {
+      "name": "url_launcher_android",
+      "version": "6.3.28",
+      "dependencies": [
+        "flutter",
+        "url_launcher_platform_interface"
+      ]
+    },
+    {
       "name": "shared_preferences_windows",
       "version": "2.4.1",
       "dependencies": [
@@ -738,7 +819,7 @@
     },
     {
       "name": "shared_preferences_android",
-      "version": "2.4.17",
+      "version": "2.4.18",
       "dependencies": [
         "flutter",
         "shared_preferences_platform_interface"
@@ -753,7 +834,7 @@
     },
     {
       "name": "camera_web",
-      "version": "0.3.5+1",
+      "version": "0.3.5+2",
       "dependencies": [
         "camera_platform_interface",
         "flutter",
@@ -774,7 +855,7 @@
     },
     {
       "name": "camera_avfoundation",
-      "version": "0.9.22+6",
+      "version": "0.9.22+7",
       "dependencies": [
         "camera_platform_interface",
         "flutter",
@@ -783,7 +864,7 @@
     },
     {
       "name": "camera_android_camerax",
-      "version": "0.6.24+3",
+      "version": "0.6.26+2",
       "dependencies": [
         "async",
         "camera_platform_interface",
@@ -824,11 +905,9 @@
     },
     {
       "name": "path_provider_foundation",
-      "version": "2.5.0",
+      "version": "2.5.1",
       "dependencies": [
-        "ffi",
         "flutter",
-        "objective_c",
         "path_provider_platform_interface"
       ]
     },
@@ -899,7 +978,7 @@
     },
     {
       "name": "image_picker_ios",
-      "version": "0.8.13+2",
+      "version": "0.8.13+3",
       "dependencies": [
         "flutter",
         "image_picker_platform_interface"
@@ -1044,7 +1123,7 @@
     },
     {
       "name": "time",
-      "version": "2.1.5",
+      "version": "2.1.6",
       "dependencies": [
         "clock"
       ]
@@ -1118,16 +1197,6 @@
       ]
     },
     {
-      "name": "objective_c",
-      "version": "9.1.0",
-      "dependencies": [
-        "collection",
-        "ffi",
-        "flutter",
-        "pub_semver"
-      ]
-    },
-    {
       "name": "file_selector_windows",
       "version": "0.9.3+5",
       "dependencies": [
@@ -1195,13 +1264,6 @@
       "name": "vm_service",
       "version": "15.0.2",
       "dependencies": []
-    },
-    {
-      "name": "video_thumbnail",
-      "version": "0.5.6",
-      "dependencies": [
-        "flutter"
-      ]
     }
   ],
   "configVersion": 1

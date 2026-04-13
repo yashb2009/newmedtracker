@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
-import 'dart:io';
+//import 'package:intl/intl.dart';
+//import 'dart:io';
 import 'screens/new_element_screen.dart';
-import 'screens/pin_screen.dart';
+import 'screens/welcome_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/image_capture_screen.dart';
 import 'models/item_model.dart';
@@ -12,22 +12,59 @@ import 'services/preferences_service.dart';
 import 'widgets/media_selection_dialog.dart';
 
 void main() {
-  runApp(MyFirstApp());
+  runApp(const MedTrackerApp());
 }
 
-class MyFirstApp extends StatelessWidget {
-  const MyFirstApp({super.key});
+class MedTrackerApp extends StatelessWidget {
+  const MedTrackerApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: "My First App",
-      initialRoute: '/',
-      routes: {
-        '/': (context) => const PinScreen(),
+      title: "MedTracker",
+      home: const AppStartup(),
+      routes:{
         '/home': (context) => const HomeScreen(),
+        '/welcome': (context) => const WelcomeScreen(),
         '/settings': (context) => const SettingsScreen(),
       },
+    );
+  }
+}
+
+class AppStartup extends StatefulWidget {
+  const AppStartup({super.key});
+
+  @override
+  State<AppStartup> createState() => _AppStartupState();
+}
+
+class _AppStartupState extends State<AppStartup> {
+  @override
+  void initState(){
+    super.initState();
+    _checkFirstLaunch();
+  }
+
+  Future<void> _checkFirstLaunch() async {
+    final prefs = await PreferencesService.getInstance();
+    final isFirstLaunch = prefs.isFirstLaunch();
+    
+    if (mounted) {
+      if (isFirstLaunch) {
+        Navigator.of(context).pushReplacementNamed('/welcome');
+      } else {
+        Navigator.of(context).pushReplacementNamed('/home');
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return const Scaffold(
+      body: Center(
+        child: CircularProgressIndicator(),
+      ),
     );
   }
 }
@@ -41,10 +78,9 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final List<Item> items = [];
-  final DateFormat _dateFormatter = DateFormat('MMM d, y - h:mm a');
-  DateTime _lastModifiedDate = DateTime.now();
+  //DateTime _lastModifiedDate = DateTime.now();
   final IsarService _isarService = IsarService();
-  bool _isTileView = false; // Toggle state for tile/list view
+  bool _isTileView = false;
 
   @override
   void initState() {
@@ -58,31 +94,18 @@ class _HomeScreenState extends State<HomeScreen> {
       setState(() {
         items.clear();
         items.addAll(loadedItems);
-        if (loadedItems.isNotEmpty) {
+        /*if (loadedItems.isNotEmpty) {
           _lastModifiedDate = loadedItems
               .map((e) => e.lastModified)
               .reduce((a, b) => a.isAfter(b) ? a : b);
-        }
+        }*/
       });
     } catch (e) {
-      print('Error loading items: $e');
-      // If there's an error loading items, just continue with empty list
+      //print('Error loading items: $e');
       setState(() {
         items.clear();
       });
     }
-  }
-
-  void _sortItems() {
-    setState(() {
-      items.sort((a, b) {
-        // Get first line of each description
-        String firstLineA = a.description.split('\n').first;
-        String firstLineB = b.description.split('\n').first;
-        return firstLineA.compareTo(firstLineB);
-      });
-      _updateLastModified();
-    });
   }
 
   Future<void> _addItem(Item newItem) async {
@@ -100,47 +123,43 @@ class _HomeScreenState extends State<HomeScreen> {
     await _loadItems();
   }
 
-  void _updateLastModified() {
+  /*void _updateLastModified() {
     setState(() {
       _lastModifiedDate = DateTime.now();
     });
-  }
+  }*/
 
   Future<void> _handleAddNewItem() async {
-    // Load preferences
     final prefs = await PreferencesService.getInstance();
     final doNotAsk = prefs.getDoNotAsk();
     final mediaType = prefs.getMediaType();
 
+    if (!mounted) return;
+
     String? selectedMediaType;
 
     if (doNotAsk) {
-      // Use saved preference
       selectedMediaType = mediaType;
     } else {
-      // Show selection dialog
       selectedMediaType = await showDialog<String>(
         context: context,
         builder: (context) => const MediaSelectionDialog(),
       );
     }
 
-    if (selectedMediaType == null) {
-      // User cancelled
+    if (selectedMediaType == null || !mounted) {
       return;
     }
 
     Item? newItem;
 
     if (selectedMediaType == PreferencesService.mediaTypeVideo) {
-      // Use existing video/streaming flow
       newItem = await showModalBottomSheet<Item>(
         context: context,
         isScrollControlled: true,
         builder: (context) => NewElementScreen(),
       );
     } else {
-      // Use new image capture flow
       newItem = await showModalBottomSheet<Item>(
         context: context,
         isScrollControlled: true,
@@ -155,8 +174,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildTileView() {
     return GridView.builder(
-      padding: EdgeInsets.all(8),
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+      padding: const EdgeInsets.all(8),
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
         crossAxisSpacing: 8,
         mainAxisSpacing: 8,
@@ -181,25 +200,34 @@ class _HomeScreenState extends State<HomeScreen> {
             final shouldDelete = await showDialog<bool>(
               context: context,
               builder: (context) => AlertDialog(
-                title: Text('Delete Item'),
-                content: Text('Are you sure you want to delete this item?'),
+                title: const Text(
+                  'Delete Item',
+                  style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold),
+                ),
+                content: const Text(
+                  'Are you sure you want to delete this item?',
+                  style: TextStyle(fontSize: 24),
+                ),
                 actions: [
                   TextButton(
                     onPressed: () => Navigator.pop(context, false),
-                    child: Text('Cancel'),
+                    child: const Text(
+                      'Cancel',
+                      style: TextStyle(fontSize: 20),
+                    ),
                   ),
                   TextButton(
                     onPressed: () => Navigator.pop(context, true),
-                    child: Text('Delete', style: TextStyle(color: Colors.red)),
+                    child: const Text(
+                      'Delete',
+                      style: TextStyle(color: Colors.red, fontSize: 20),
+                    ),
                   ),
                 ],
               ),
             );
             if (shouldDelete == true) {
               await _deleteItem(item);
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('Item deleted')),
-              );
             }
           },
           child: Stack(
@@ -214,27 +242,27 @@ class _HomeScreenState extends State<HomeScreen> {
                         errorBuilder: (context, error, stackTrace) {
                           return Container(
                             color: Colors.grey[300],
-                            child: Icon(Icons.broken_image, color: Colors.grey, size: 40),
+                            child: const Icon(Icons.broken_image, color: Colors.grey, size: 40),
                           );
                         },
                       )
                     : Container(
                         color: Colors.grey[300],
-                        child: Icon(Icons.image_not_supported, color: Colors.grey, size: 40),
+                        child: const Icon(Icons.image_not_supported, color: Colors.grey, size: 40),
                       ),
               ),
               Positioned(
                 top: 4,
                 left: 4,
                 child: Container(
-                  padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   decoration: BoxDecoration(
                     color: Colors.black54,
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(
                     '${index + 1}',
-                    style: TextStyle(
+                    style: const TextStyle(
                       color: Colors.white,
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
@@ -253,9 +281,12 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text("MedTracker"),
+        title: const Text(
+          "MedTracker",
+          style: TextStyle(fontSize: 48),
+        ),
         leading: IconButton(
-          icon: Icon(Icons.settings),
+          icon: const Icon(Icons.settings),
           onPressed: () {
             Navigator.pushNamed(context, '/settings');
           },
@@ -276,132 +307,149 @@ class _HomeScreenState extends State<HomeScreen> {
       body: Column(
         children: [
           Container(
-            padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             color: Colors.grey[200],
             child: Center(
-                child: Text('Total Medications: ${items.length}'),
+              child: Text(
+                'Total Medications: ${items.length}',
+                style: const TextStyle(fontSize: 20),
               ),
+            ),
           ),
           Expanded(
             child: items.isEmpty
                 ? Center(
-                    child: Text(
-                      'Please take the first image',
-                      style: TextStyle(
-                        fontSize: 18,
-                        color: Colors.grey[600],
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 64),
+                      child: Text(
+                        'Please click on "Add Medication" to log your first medication.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 28,
+                          color: Colors.grey[600],
+                        ),
                       ),
                     ),
                   )
                 : _isTileView
                     ? _buildTileView()
                     : ListView.builder(
-                    itemCount: items.length,
-                    itemBuilder: (context, index) {
-                      final item = items[index];
-                      return Dismissible(
-                        key: Key(item.id.toString()),
-                        background: Container(
-                          color: Colors.red,
-                          alignment: Alignment.centerRight,
-                          padding: EdgeInsets.only(right: 16),
-                          child: Icon(Icons.delete, color: Colors.white),
-                        ),
-                        direction: DismissDirection.endToStart,
-                        onDismissed: (direction) async {
+                        itemCount: items.length,
+                        itemBuilder: (context, index) {
                           final item = items[index];
-                          await _deleteItem(item);
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text('Item deleted')),
-                          );
-                        },
-                        child: ListTile(
-                          leading: Stack(
-                            children: [
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(4),
-                                child: item.image.existsSync()
-                                    ? Image.file(
-                                        item.image,
-                                        width: 50,
-                                        height: 50,
-                                        fit: BoxFit.cover,
-                                        errorBuilder: (context, error, stackTrace) {
-                                          return Container(
+                          return Dismissible(
+                            key: Key(item.id.toString()),
+                            background: Container(
+                              color: Colors.red,
+                              alignment: Alignment.centerRight,
+                              padding: const EdgeInsets.only(right: 16),
+                              child: const Icon(Icons.delete, color: Colors.white),
+                            ),
+                            direction: DismissDirection.endToStart,
+                            confirmDismiss: (direction) async {
+                              return await showDialog<bool>(
+                                context: context,
+                                builder: (context) => AlertDialog(
+                                  title: const Text(
+                                    'Delete Item',
+                                    style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                                  ),
+                                  content: const Text(
+                                    'Are you sure you want to delete this item?',
+                                    style: TextStyle(fontSize: 18),
+                                  ),
+                                  actions: [
+                                    TextButton(
+                                      onPressed: () => Navigator.pop(context, false),
+                                      child: const Text(
+                                        'Cancel',
+                                        style: TextStyle(fontSize: 18),
+                                      ),
+                                    ),
+                                    TextButton(
+                                      onPressed: () => Navigator.pop(context, true),
+                                      child: const Text(
+                                        'Delete',
+                                        style: TextStyle(color: Colors.red, fontSize: 18),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
+                            onDismissed: (direction) async {
+                              final item = items[index];
+                              await _deleteItem(item);
+                            },
+                            child: ListTile(
+                              leading: Stack(
+                                children: [
+                                  ClipRRect(
+                                    borderRadius: BorderRadius.circular(4),
+                                    child: item.image.existsSync()
+                                        ? Image.file(
+                                            item.image,
+                                            width: 50,
+                                            height: 50,
+                                            fit: BoxFit.cover,
+                                            errorBuilder: (context, error, stackTrace) {
+                                              return Container(
+                                                width: 50,
+                                                height: 50,
+                                                color: Colors.grey[300],
+                                                child: const Icon(Icons.broken_image, color: Colors.grey),
+                                              );
+                                            },
+                                          )
+                                        : Container(
                                             width: 50,
                                             height: 50,
                                             color: Colors.grey[300],
-                                            child: Icon(Icons.broken_image, color: Colors.grey),
-                                          );
-                                        },
-                                      )
-                                    : Container(
-                                        width: 50,
-                                        height: 50,
-                                        color: Colors.grey[300],
-                                        child: Icon(Icons.image_not_supported, color: Colors.grey),
+                                            child: const Icon(Icons.image_not_supported, color: Colors.grey),
+                                          ),
+                                  ),
+                                  Container(
+                                    padding: const EdgeInsets.all(2),
+                                    decoration: const BoxDecoration(
+                                      color: Colors.black54,
+                                      borderRadius: BorderRadius.only(
+                                        topLeft: Radius.circular(4),
+                                        bottomRight: Radius.circular(4),
                                       ),
-                              ),
-                              Container(
-                                padding: EdgeInsets.all(2),
-                                decoration: BoxDecoration(
-                                  color: Colors.black54,
-                                  borderRadius: BorderRadius.only(
-                                    topLeft: Radius.circular(4),
-                                    bottomRight: Radius.circular(4),
+                                    ),
+                                    child: Text(
+                                      '${index + 1}',
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
                                   ),
-                                ),
-                                child: Text(
-                                  '${index + 1}',
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.bold,
+                                ],
+                              ),
+                              title: Text(
+                                item.description,
+                                maxLines: 5,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(fontSize: 14),
+                              ),
+                              onTap: () async {
+                                final updatedItem = await Navigator.push<Item>(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => ElementDetailsScreen(item: item),
                                   ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          title: Text(
-                            item.description,
-                            maxLines: 5,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontSize: 14),
-                          ),
-                          subtitle: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Created: ${_dateFormatter.format(item.dateCreated)}',
-                                style: TextStyle(fontSize: 12),
-                              ),
-                              Text(
-                                'Modified: ${_dateFormatter.format(item.lastModified)}',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: Colors.grey[600],
-                                ),
-                              ),
-                            ],
-                          ),
-                          onTap: () async {
-                            final updatedItem = await Navigator.push<Item>(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) =>
-                                    ElementDetailsScreen(item: item),
-                              ),
-                            );
-                            if (updatedItem != null) {
-                              await _updateItem(updatedItem);
-                            }
-                          },
-                        ),
-                      );
-                    },
-                  ),
+                                );
+                                if (updatedItem != null) {
+                                  await _updateItem(updatedItem);
+                                }
+                              },
+                            ),
+                          );
+                        },
+                      ),
           ),
-          // Full-width Add Medication button at bottom
           Container(
             width: double.infinity,
             padding: const EdgeInsets.all(16),
@@ -413,12 +461,12 @@ class _HomeScreenState extends State<HomeScreen> {
                 backgroundColor: Colors.blue,
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(vertical: 20),
-                textStyle: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                textStyle: const TextStyle(fontSize: 32, fontWeight: FontWeight.bold),
               ),
-              child: Row(
+              child: const Row(
                 mainAxisAlignment: MainAxisAlignment.center,
-                children: const [
-                  Icon(Icons.add, size: 28),
+                children: [
+                  Icon(Icons.add, size: 42),
                   SizedBox(width: 8),
                   Text('Add Medication'),
                 ],

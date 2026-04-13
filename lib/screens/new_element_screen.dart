@@ -2,23 +2,22 @@ import 'package:camera/camera.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
-import 'package:image_picker/image_picker.dart';
+//import 'package:image_picker/image_picker.dart';
 import 'dart:io';
-import 'dart:typed_data';
-import 'package:path_provider/path_provider.dart';
-import 'package:path/path.dart' as path;
 import '../models/item_model.dart';
 import 'medications.dart';
-import 'package:uuid/uuid.dart';
+import '../utils/medication_parser.dart';
 
 class NewElementScreen extends StatefulWidget {
+  const NewElementScreen({super.key});
+
   @override
   State<NewElementScreen> createState() => _NewElementScreenState();
 }
 
 class _NewElementScreenState extends State<NewElementScreen> {
   File? _selectedImage;
-  final _picker = ImagePicker();
+  //final _picker = ImagePicker();
   final _descriptionController = TextEditingController();
   final _categoryController = TextEditingController(text: '');
   final _styleController = TextEditingController(text: '');
@@ -96,36 +95,31 @@ class _NewElementScreenState extends State<NewElementScreen> {
       for (final Plane plane in image.planes) {
         allBytes.putUint8List(plane.bytes);
       }
-      final bytes = allBytes.done().buffer.asUint8List();
+      //final bytes = allBytes.done().buffer.asUint8List();
 
       // Create InputImage for format conversion
-      final Size imageSize = Size(image.width.toDouble(), image.height.toDouble());
+      /*final Size imageSize = Size(image.width.toDouble(), image.height.toDouble());
       final int sensorOrientation = _cameraController!.description.sensorOrientation;
       final InputImageRotation imageRotation =
           InputImageRotationValue.fromRawValue(sensorOrientation) ??
               InputImageRotation.rotation0deg;
       final InputImageFormat inputImageFormat =
           InputImageFormatValue.fromRawValue(image.format.raw) ??
-              InputImageFormat.nv21;
+              InputImageFormat.nv21;*/
 
-      final inputImageMetadata = InputImageMetadata(
+      /*final inputImageMetadata = InputImageMetadata(
         size: imageSize,
         rotation: imageRotation,
         format: inputImageFormat,
         bytesPerRow: image.planes.first.bytesPerRow,
-      );
-
-      // Save the image to temporary directory
-      final Directory tempDir = await getTemporaryDirectory();
-      final String fileName = 'captured_${DateTime.now().millisecondsSinceEpoch}.jpg';
-      final String filePath = path.join(tempDir.path, fileName);
+      );*/
 
       // For simplicity, we'll take a photo using the camera controller
       // This is more reliable than converting CameraImage format
       await _takePhoto();
       
     } catch (e) {
-      print("Error capturing frame: $e");
+      //print("Error capturing frame: $e");
     }
   }
 
@@ -136,7 +130,7 @@ class _NewElementScreenState extends State<NewElementScreen> {
         _selectedImage = File(photo.path);
       });
     } catch (e) {
-      print("Error taking photo: $e");
+      //print("Error taking photo: $e");
     }
   }
 
@@ -179,7 +173,7 @@ class _NewElementScreenState extends State<NewElementScreen> {
       _stitchText(recognizedText);
 
     } catch (e) {
-      print("Error processing image: $e");
+      //print("Error processing image: $e");
     }
   }
 
@@ -215,7 +209,7 @@ class _NewElementScreenState extends State<NewElementScreen> {
       });
     } else {
       final duration = DateTime.now().difference(_lastNewTextTime);
-      if (!_rotationComplete && duration > Duration(seconds: 2)) {
+      if (!_rotationComplete && duration > const Duration(seconds: 2)) {
         _rotationComplete = true;
         _onRotationComplete();
       }
@@ -237,25 +231,25 @@ class _NewElementScreenState extends State<NewElementScreen> {
     }
   }
 
-  Future<void> _showImageSourceDialog() async {
+  /*Future<void> _showImageSourceDialog() async {
     await showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('Choose image source'),
+        title: const Text('Choose image source'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              leading: Icon(Icons.photo_library),
-              title: Text('Photo Gallery'),
+              leading: const Icon(Icons.photo_library),
+              title: const Text('Photo Gallery'),
               onTap: () {
                 Navigator.of(ctx).pop();
                 _pickImage(ImageSource.gallery);
               },
             ),
             ListTile(
-              leading: Icon(Icons.camera_alt),
-              title: Text('Camera'),
+              leading: const Icon(Icons.camera_alt),
+              title: const Text('Camera'),
               onTap: () {
                 Navigator.of(ctx).pop();
                 _pickImage(ImageSource.camera);
@@ -265,9 +259,9 @@ class _NewElementScreenState extends State<NewElementScreen> {
         ),
       ),
     );
-  }
+  }*/
 
-  Future<void> _extractTextFromImage(File imageFile) async {
+  /*Future<void> _extractTextFromImage(File imageFile) async {
     try {
       final inputImage = InputImage.fromFilePath(imageFile.path);
       final recognizedText = await _textRecognizer.processImage(inputImage);
@@ -278,11 +272,11 @@ class _NewElementScreenState extends State<NewElementScreen> {
         });
       }
     } catch (e) {
-      print('Error extracting text: $e');
+      //print('Error extracting text: $e');
     }
-  }
+  }*/
 
-  Future<void> _pickImage(ImageSource source) async {
+  /*Future<void> _pickImage(ImageSource source) async {
     final pickedFile = await _picker.pickImage(source: source);
     if (pickedFile != null) {
       final imageFile = File(pickedFile.path);
@@ -292,18 +286,18 @@ class _NewElementScreenState extends State<NewElementScreen> {
       });
       await _extractTextFromImage(imageFile);
     }
-  }
+  }*/
 
   void _showValidationAlert() {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('Required Fields'),
-        content: Text('Please capture an image and enter a description.'),
+        title: const Text('Required Fields'),
+        content: const Text('Please capture an image and enter a description.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: Text('OK'),
+            child: const Text('OK'),
           ),
         ],
       ),
@@ -315,12 +309,12 @@ class _NewElementScreenState extends State<NewElementScreen> {
       context: context,
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
-        title: Text('Save Medication'),
-        content: Text('Would you like to save this medication?'),
+        title: const Text('Save Medication'),
+        content: const Text('Would you like to save this medication?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop('cancel'),
-            child: Text('Cancel', style: TextStyle(fontSize: 18)),
+            child: const Text('Cancel', style: TextStyle(fontSize: 18)),
           ),
           ElevatedButton(
             onPressed: () => Navigator.of(ctx).pop('save'),
@@ -328,11 +322,13 @@ class _NewElementScreenState extends State<NewElementScreen> {
               backgroundColor: Colors.blue,
               foregroundColor: Colors.white,
             ),
-            child: Text('Save', style: TextStyle(fontSize: 18)),
+            child: const Text('Save', style: TextStyle(fontSize: 18)),
           ),
         ],
       ),
     );
+
+    if (!mounted) return;
 
     if (result == 'save') {
       _saveItem();
@@ -353,16 +349,13 @@ class _NewElementScreenState extends State<NewElementScreen> {
     String style = _styleController.text;
     String category = _categoryController.text;
     String valuation = _valuationController.text;
+    String indication = '';
 
     // Split description into lines and check each line
     List<String> lines = description.split('\n');
-    for (String line in lines) {
-      String lowercaseLine = line.toLowerCase();
-      if (lowercaseLine.contains('tablet') || lowercaseLine.contains('take')) {
-        style = line.trim();
-        break;
-      }
-    }
+
+    // Use the shared frequency extraction logic
+    style = MedicationParser.extractFrequency(description);
 
     final RegExp dosagePattern = RegExp(r'(\d+(?:\.\d+)?)\s*(mg|mcg|g|ml)', caseSensitive: false);
 
@@ -381,46 +374,47 @@ class _NewElementScreenState extends State<NewElementScreen> {
     }
 
     bool found = false;
-
+    int maxLength = 0;
+    String longestMed = "";
+    String longestIndication = "";
+    
     for (String line in lines) {
       String lowercaseLine = line.toLowerCase();
-      int index = 0;
 
-      if (lowercaseLine.contains(" "))
-      {
-        index = lowercaseLine.indexOf(" ");
-      }
-      else
-      {
-        index = lowercaseLine.length;
-      }
-
-      for (String med in meds) {
-        if (lowercaseLine.substring(0, index).contains(med)) {
-          category = "${med[0].toUpperCase()}${med.substring(1)}";;
-          found = true;
-          break;
+      for (List<String> med in meds) {
+        if (lowercaseLine.contains(med[0])) {
+          if (med[0].length > maxLength) {
+            maxLength = med[0].length;
+            longestMed = med[0];
+            longestIndication = med.length > 1 ? med[1] : ''; // Extract indication from med[1]
+            found = true;
+          }
         }
       }
-      if (found) break;
+    }
+    
+    if (found) {
+      category = '${longestMed[0].toUpperCase()}${longestMed.substring(1)}';
+      indication = longestIndication;
     }
 
     final newItem = Item.fromFile(
       image: _selectedImage!,
-      description: category + "\n" + style + "\n" + valuation,
+      description: '$category\n$valuation\n$style${indication.isNotEmpty ? '\n$indication' : ''}',
       category: category,
       style: style,
       valuation: valuation,
+      indication: indication,
     );
     Navigator.pop(context, newItem);
   }
 
   // Method to manually capture current frame
-  Future<void> _captureCurrentFrame() async {
+  /*Future<void> _captureCurrentFrame() async {
     if (_cameraController != null && _cameraController!.value.isInitialized) {
       await _takePhoto();
     }
-  }
+  }*/
 
   @override
   Widget build(BuildContext context) {
@@ -431,7 +425,7 @@ class _NewElementScreenState extends State<NewElementScreen> {
       heightFactor: 0.95,
       child: Scaffold(
         appBar: AppBar(
-          title: Text('Add new Element'),
+          title: const Text('Add New Medication from Video'),
         ),
         body: Column(
           children: [
@@ -442,7 +436,7 @@ class _NewElementScreenState extends State<NewElementScreen> {
                     const SizedBox(height: 20),
                     Stack(
                       children: [
-                        Container(
+                        SizedBox(
                           width: 300,
                           height: 400,
                           child: CameraPreview(_cameraController!),
@@ -453,12 +447,12 @@ class _NewElementScreenState extends State<NewElementScreen> {
                             top: 10,
                             right: 10,
                             child: Container(
-                              padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                               decoration: BoxDecoration(
                                 color: Colors.green,
                                 borderRadius: BorderRadius.circular(12),
                               ),
-                              child: Row(
+                              child: const Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Icon(Icons.check, color: Colors.white, size: 16),
@@ -472,18 +466,122 @@ class _NewElementScreenState extends State<NewElementScreen> {
                     ),
                     Padding(
                       padding:
-                          const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-                      child: TextField(
-                        controller: _descriptionController,
-                        maxLines: 5,
-                        keyboardType: TextInputType.multiline,
-                        decoration: InputDecoration(
-                          hintText: 'Enter your description',
-                          border: OutlineInputBorder(),
-                          alignLabelWithHint: true,
-                          contentPadding: EdgeInsets.all(16),
-                        ),
-                      ),
+                          const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
+                      child: _isStreaming || _hasCapture
+                          ? TextField(
+                              controller: _descriptionController,
+                              maxLines: 5,
+                              keyboardType: TextInputType.multiline,
+                              decoration: const InputDecoration(
+                                hintText: 'Enter your description',
+                                border: OutlineInputBorder(),
+                                alignLabelWithHint: true,
+                                contentPadding: EdgeInsets.all(16),
+                              ),
+                            )
+                          : Container(
+                              padding: const EdgeInsets.all(16),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Center(
+                                    child: Text(
+                                      'Instructions',
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 24,
+                                        color: Colors.blue[900],
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 12),
+                                  Row(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      const Text('• ', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                                      Expanded(
+                                        child: RichText(
+                                          text: const TextSpan(
+                                            style: TextStyle(fontSize: 20, color: Colors.black),
+                                            children: [
+                                              TextSpan(
+                                                text: 'Position',
+                                                style: TextStyle(fontWeight: FontWeight.bold),
+                                              ),
+                                              TextSpan(text: ' the phone until the '),
+                                              TextSpan(
+                                                text: 'bottle label',
+                                                style: TextStyle(fontWeight: FontWeight.bold),
+                                              ),
+                                              TextSpan(text: ' comes into '),
+                                              TextSpan(
+                                                text: 'focus',
+                                                style: TextStyle(fontWeight: FontWeight.bold),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Row(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      const Text('• ', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                                      Expanded(
+                                        child: RichText(
+                                          text: TextSpan(
+                                            style: const TextStyle(fontSize: 20, color: Colors.black),
+                                            children: [
+                                              const TextSpan(text: 'Click '),
+                                              TextSpan(
+                                                text: 'start',
+                                                style: TextStyle(fontWeight: FontWeight.bold, color: Colors.green[700]),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 4),
+                                  const Row(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text('• ', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                                      Expanded(
+                                        child: Text(
+                                          'Rotate the bottle slowly',
+                                          style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Row(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      const Text('• ', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                                      Expanded(
+                                        child: RichText(
+                                          text: TextSpan(
+                                            style: const TextStyle(fontSize: 20, color: Colors.black),
+                                            children: [
+                                              const TextSpan(text: 'Click '),
+                                              TextSpan(
+                                                text: 'stop',
+                                                style: TextStyle(fontWeight: FontWeight.bold, color: Colors.red[700]),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
                     ),
                   ],
                 ),
@@ -494,13 +592,14 @@ class _NewElementScreenState extends State<NewElementScreen> {
               width: double.infinity,
               padding: const EdgeInsets.all(16),
               child: ElevatedButton(
-                onPressed: () {
+                onPressed: () async {
                   if (_isStreaming) {
                     _cameraController?.stopImageStream();
                     setState(() => _isStreaming = false);
                     // Show save/cancel dialog after stopping
                     _showSaveCancelDialog();
                   } else {
+                    // Start streaming
                     _rotationComplete = false;
                     _allTextBlocks.clear();
                     _lastNewTextTime = DateTime.now();
@@ -513,12 +612,12 @@ class _NewElementScreenState extends State<NewElementScreen> {
                   backgroundColor: _isStreaming ? Colors.red : Colors.green,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 20),
-                  textStyle: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                  textStyle: const TextStyle(fontSize: 32, fontWeight: FontWeight.bold),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(_isStreaming ? Icons.stop : Icons.play_arrow, size: 28),
+                    Icon(_isStreaming ? Icons.stop : Icons.play_arrow, size: 42),
                     const SizedBox(width: 8),
                     Text(_isStreaming ? 'STOP' : 'START'),
                   ],

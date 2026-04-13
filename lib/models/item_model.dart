@@ -21,20 +21,21 @@ class Item {
   late String category;
   late String style;
   late String valuation;
+  late String indication; // New field for indication
 
   @ignore
   File get image => File(imagePath);
 
   Item({
-    required String imagePath,
+    required this.imagePath,
     required this.description,
     required this.category,
     required this.style,
     required this.valuation,
+    this.indication = '', // Default empty string
   }) : uniqueId = const Uuid().v4() {
-    this.imagePath = imagePath;
-    this.dateCreated = DateTime.now();
-    this.lastModified = DateTime.now();
+    dateCreated = DateTime.now();
+    lastModified = DateTime.now();
   }
 
   factory Item.fromFile({
@@ -43,6 +44,7 @@ class Item {
     required String category,
     required String style,
     required String valuation,
+    String indication = '', // Default empty string
   }) {
     return Item(
       imagePath: image.path,
@@ -50,6 +52,7 @@ class Item {
       category: category,
       style: style,
       valuation: valuation,
+      indication: indication,
     );
   }
 
@@ -62,25 +65,28 @@ class Item {
     required this.category,
     required this.style,
     required this.valuation,
+    required this.indication,
   });
 
   Item copyWith({
     String? category,
     String? style,
     String? valuation,
-    String? description, // Add this line
+    String? description,
+    String? indication,
   }) {
     final item = Item._fromDb(
-      uniqueId: this.uniqueId,
-      imagePath: this.imagePath,
-      description: description ?? this.description, // Add this line
-      dateCreated: this.dateCreated,
+      uniqueId: uniqueId,
+      imagePath: imagePath,
+      description: description ?? this.description,
+      dateCreated: dateCreated,
       lastModified: DateTime.now(),
       category: category ?? this.category,
       style: style ?? this.style,
       valuation: valuation ?? this.valuation,
+      indication: indication ?? this.indication,
     );
-    item.id = this.id;
+    item.id = id;
     return item;
   }
 }

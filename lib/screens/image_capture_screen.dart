@@ -4,6 +4,7 @@ import 'package:image_picker/image_picker.dart';
 import 'dart:io';
 import '../models/item_model.dart';
 import 'medications.dart';
+import '../utils/medication_parser.dart';
 
 class ImageCaptureScreen extends StatefulWidget {
   const ImageCaptureScreen({super.key});
@@ -19,6 +20,7 @@ class _ImageCaptureScreenState extends State<ImageCaptureScreen> {
   final _categoryController = TextEditingController(text: '');
   final _styleController = TextEditingController(text: '');
   final _valuationController = TextEditingController(text: '');
+  final _indicationController = TextEditingController(text: ''); // New controller for indication
   final _textRecognizer = TextRecognizer(script: TextRecognitionScript.latin);
   bool _isProcessing = false;
 
@@ -36,23 +38,38 @@ class _ImageCaptureScreenState extends State<ImageCaptureScreen> {
       context: context,
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
-        title: const Text('Choose Image Source'),
+        title: const Text(
+          'Choose Image Source',
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 24),
+        ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              leading: const Icon(Icons.photo_library, color: Colors.blue),
-              title: const Text('Photo Gallery'),
-              subtitle: const Text('Select from existing photos'),
+              leading: const Icon(Icons.photo_library, size: 32, color: Colors.blue),
+              title: const Text(
+                'Photo Gallery',
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+              ),
+              subtitle: const Text(
+                'Select from existing photos',
+                style: TextStyle(fontSize: 16),
+              ),
               onTap: () {
                 Navigator.of(ctx).pop(ImageSource.gallery);
               },
             ),
             const Divider(),
             ListTile(
-              leading: const Icon(Icons.camera_alt, color: Colors.green),
-              title: const Text('Camera'),
-              subtitle: const Text('Take a new photo'),
+              leading: const Icon(Icons.camera_alt, size: 32, color: Colors.green),
+              title: const Text(
+                'Camera',
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+              ),
+              subtitle: const Text(
+                'Take a new photo',
+                style: TextStyle(fontSize: 16),
+              ),
               onTap: () {
                 Navigator.of(ctx).pop(ImageSource.camera);
               },
@@ -62,10 +79,12 @@ class _ImageCaptureScreenState extends State<ImageCaptureScreen> {
         actions: [
           TextButton(
             onPressed: () {
-              Navigator.of(ctx).pop();
-              Navigator.of(context).pop(); // Also close the screen
+              Navigator.of(ctx).pop(null); // Return null to indicate cancellation
             },
-            child: const Text('Cancel'),
+            child: const Text(
+              'Cancel',
+              style: TextStyle(fontSize: 18),
+            ),
           ),
         ],
       ),
@@ -74,7 +93,7 @@ class _ImageCaptureScreenState extends State<ImageCaptureScreen> {
     if (source != null) {
       await _pickImage(source);
     } else {
-      // User cancelled, close the screen
+      // User cancelled, close the ImageCaptureScreen
       if (mounted) {
         Navigator.of(context).pop();
       }
@@ -115,15 +134,17 @@ class _ImageCaptureScreenState extends State<ImageCaptureScreen> {
       final recognizedText = await _textRecognizer.processImage(inputImage);
 
       if (recognizedText.text.isNotEmpty) {
-        setState(() {
-          _descriptionController.text = recognizedText.text;
-        });
+        if (mounted) {
+          setState(() {
+            _descriptionController.text = recognizedText.text;
+          });
 
-        // Auto-parse the text like in NewElementScreen
-        _autoParse(recognizedText.text);
+          // Auto-parse the text like in NewElementScreen
+          _autoParse(recognizedText.text);
+        }
       }
     } catch (e) {
-      print('Error extracting text: $e');
+      //print('Error extracting text: $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -139,18 +160,13 @@ class _ImageCaptureScreenState extends State<ImageCaptureScreen> {
     String style = _styleController.text;
     String category = _categoryController.text;
     String valuation = _valuationController.text;
+    String indication = _indicationController.text;
 
     // Split description into lines and check each line
     List<String> lines = description.split('\n');
 
-    // Look for tablet/take keywords for style
-    for (String line in lines) {
-      String lowercaseLine = line.toLowerCase();
-      if (lowercaseLine.contains('tablet') || lowercaseLine.contains('take')) {
-        style = line.trim();
-        break;
-      }
-    }
+    // Use the shared frequency extraction logic
+    style = MedicationParser.extractFrequency(description);
 
     // Extract dosage pattern
     final RegExp dosagePattern = RegExp(
@@ -171,49 +187,149 @@ class _ImageCaptureScreenState extends State<ImageCaptureScreen> {
       }
     }
 
-    // Find medication name from the medications list
+    // Find medication name and indication from the medications list
     bool found = false;
+    int maxLength = 0;
+    String longestMed = "";
+    String longestIndication = "";
+    
     for (String line in lines) {
       String lowercaseLine = line.toLowerCase();
-      int index = 0;
 
-      if (lowercaseLine.contains(" ")) {
-        index = lowercaseLine.indexOf(" ");
-      } else {
-        index = lowercaseLine.length;
-      }
-
-      for (String med in meds) {
-        if (lowercaseLine.substring(0, index).contains(med)) {
-          category = "${med[0].toUpperCase()}${med.substring(1)}";
-          found = true;
-          break;
+      for (List<String> med in meds) {
+        if (lowercaseLine.contains(med[0])) {
+          if (med[0].length > maxLength) {
+            maxLength = med[0].length;
+            longestMed = med[0];
+            longestIndication = med.length > 1 ? med[1] : ''; // Extract indication from med[1]
+            found = true;
+          }
         }
       }
-      if (found) break;
+    }
+    
+    if (found) {
+      category = "${longestMed[0].toUpperCase()}${longestMed.substring(1)}";
+      indication = longestIndication;
     }
 
-    setState(() {
-      _categoryController.text = category;
-      _styleController.text = style;
-      _valuationController.text = valuation;
-    });
+    if (mounted) {
+      setState(() {
+        _categoryController.text = category;
+        _styleController.text = style;
+        _valuationController.text = valuation;
+        _indicationController.text = indication;
+      });
+    }
   }
 
   void _showValidationAlert() {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Required Fields'),
-        content: const Text('Please select an image and ensure text was extracted.'),
+        title: const Text(
+          'Required Fields',
+          style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+        ),
+        content: const Text(
+          'Please select an image and ensure text was extracted.',
+          style: TextStyle(fontSize: 18),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('OK'),
+            child: const Text(
+              'OK',
+              style: TextStyle(fontSize: 18),
+            ),
           ),
         ],
       ),
     );
+  }
+
+  Future<void> _onPopInvoked(bool didPop) async {
+    if (didPop) {
+      return;
+    }
+
+    final result = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text(
+          'Cancel Medication Capture',
+          style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+        ),
+        content: const Text(
+          'Are you sure you want to cancel? Your progress will be lost.',
+          style: TextStyle(fontSize: 18),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text(
+              'No, Continue',
+              style: TextStyle(fontSize: 18),
+            ),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red,
+              foregroundColor: Colors.white,
+            ),
+            child: const Text(
+              'Yes, Cancel',
+              style: TextStyle(fontSize: 18),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    if (result == true && mounted) {
+      Navigator.of(context).pop();
+    }
+  }
+
+  void _showSaveConfirmationDialog() async {
+    final result = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text(
+          'Save Medication',
+          style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+        ),
+        content: const Text(
+          'Would you like to save this medication?',
+          style: TextStyle(fontSize: 18),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text(
+              'Cancel',
+              style: TextStyle(fontSize: 18),
+            ),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.blue,
+              foregroundColor: Colors.white,
+            ),
+            child: const Text(
+              'Confirm',
+              style: TextStyle(fontSize: 18),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    if (result == true) {
+      _saveItem();
+    }
   }
 
   void _saveItem() {
@@ -222,43 +338,41 @@ class _ImageCaptureScreenState extends State<ImageCaptureScreen> {
       return;
     }
 
-    String description = _descriptionController.text.trim();
+    //String description = _descriptionController.text.trim();
     String style = _styleController.text;
     String category = _categoryController.text;
     String valuation = _valuationController.text;
+    String indication = _indicationController.text;
 
     final newItem = Item.fromFile(
       image: _selectedImage!,
-      description: category + "\n" + style + "\n" + valuation,
+      description: '$category\n$valuation\n$style${indication.isNotEmpty ? '\n$indication' : ''}',
       category: category,
       style: style,
       valuation: valuation,
+      indication: indication,
     );
     Navigator.pop(context, newItem);
   }
 
   @override
   Widget build(BuildContext context) {
-    return FractionallySizedBox(
-      heightFactor: 0.95,
-      child: Scaffold(
-        appBar: AppBar(
-          title: const Text('Add from Image'),
-          backgroundColor: Colors.blue,
-          foregroundColor: Colors.white,
-          leading: IconButton(
-            icon: const Icon(Icons.close),
-            onPressed: () {
-              Navigator.pop(context);
-            },
-          ),
-          actions: [
-            IconButton(
-              icon: const Icon(Icons.check),
-              onPressed: _saveItem,
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (bool didPop, dynamic result) => _onPopInvoked(didPop),
+      child: FractionallySizedBox(
+        heightFactor: 0.95,
+        child: Scaffold(
+          appBar: AppBar(
+            title: const Text(
+              'Image',
+              style: TextStyle(fontSize: 28),
             ),
-          ],
-        ),
+            backgroundColor: Colors.white,
+            foregroundColor: Colors.black,
+            elevation: 0,
+            surfaceTintColor: Colors.white,
+          ),
         body: _isProcessing
             ? const Center(
                 child: Column(
@@ -270,127 +384,120 @@ class _ImageCaptureScreenState extends State<ImageCaptureScreen> {
                   ],
                 ),
               )
-            : SingleChildScrollView(
-                child: Padding(
-                  padding: const EdgeInsets.all(20.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      // Image preview
-                      if (_selectedImage != null) ...[
-                        const Text(
-                          'Captured Image:',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        Container(
-                          height: 300,
-                          decoration: BoxDecoration(
-                            border: Border.all(color: Colors.grey),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(8),
-                            child: Image.file(
-                              _selectedImage!,
-                              fit: BoxFit.contain,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        ElevatedButton.icon(
-                          onPressed: _showImageSourceDialog,
-                          icon: const Icon(Icons.refresh),
-                          label: const Text('Choose Different Image'),
-                        ),
-                        const SizedBox(height: 24),
-                      ],
-
-                      // Extracted text
-                      const Text(
-                        'Extracted Text:',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      TextField(
-                        controller: _descriptionController,
-                        maxLines: 5,
-                        keyboardType: TextInputType.multiline,
-                        decoration: const InputDecoration(
-                          hintText: 'Extracted text will appear here',
-                          border: OutlineInputBorder(),
-                          alignLabelWithHint: true,
-                          contentPadding: EdgeInsets.all(16),
-                        ),
-                      ),
-                      const SizedBox(height: 24),
-
-                      // Parsed fields
-                      const Text(
-                        'Auto-Parsed Information:',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      TextField(
-                        controller: _categoryController,
-                        decoration: const InputDecoration(
-                          labelText: 'Medication Name',
-                          border: OutlineInputBorder(),
-                          prefixIcon: Icon(Icons.medication),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      TextField(
-                        controller: _styleController,
-                        decoration: const InputDecoration(
-                          labelText: 'Frequency / How to Take',
-                          border: OutlineInputBorder(),
-                          prefixIcon: Icon(Icons.schedule),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      TextField(
-                        controller: _valuationController,
-                        decoration: const InputDecoration(
-                          labelText: 'Dosage',
-                          border: OutlineInputBorder(),
-                          prefixIcon: Icon(Icons.local_pharmacy),
-                        ),
-                      ),
-                      const SizedBox(height: 24),
-
-                      // Info card
-                      Card(
-                        color: Colors.blue.shade50,
-                        child: Padding(
-                          padding: const EdgeInsets.all(12.0),
-                          child: Row(
-                            children: [
-                              Icon(Icons.info_outline, color: Colors.blue.shade700),
-                              const SizedBox(width: 12),
-                              const Expanded(
-                                child: Text(
-                                  'You can edit any of the fields above before saving.',
-                                  style: TextStyle(fontSize: 12),
+            : Column(
+                children: [
+                  Expanded(
+                    child: SingleChildScrollView(
+                      child: Padding(
+                        padding: const EdgeInsets.all(20.0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            // Image preview
+                            if (_selectedImage != null) ...[
+                              Container(
+                                height: 300,
+                                decoration: BoxDecoration(
+                                  border: Border.all(color: Colors.grey),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(8),
+                                  child: Image.file(
+                                    _selectedImage!,
+                                    fit: BoxFit.contain,
+                                  ),
                                 ),
                               ),
+                              const SizedBox(height: 16),
+                              ElevatedButton.icon(
+                                onPressed: _showImageSourceDialog,
+                                icon: const Icon(Icons.refresh, size: 24),
+                                label: const Text(
+                                  'Choose Different Image',
+                                  style: TextStyle(fontSize: 18),
+                                ),
+                                style: ElevatedButton.styleFrom(
+                                  padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 20),
+                                ),
+                              ),
+                              const SizedBox(height: 12),
                             ],
-                          ),
+
+                            // Parsed fields
+                            const Text(
+                              'Medication Information:',
+                              style: TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            TextField(
+                              controller: _categoryController,
+                              decoration: const InputDecoration(
+                                labelText: 'Medication Name',
+                                border: OutlineInputBorder(),
+                                prefixIcon: Icon(Icons.medication),
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            TextField(
+                              controller: _valuationController,
+                              decoration: const InputDecoration(
+                                labelText: 'Dosage',
+                                border: OutlineInputBorder(),
+                                prefixIcon: Icon(Icons.local_pharmacy),
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            TextField(
+                              controller: _styleController,
+                              decoration: const InputDecoration(
+                                labelText: 'Frequency',
+                                border: OutlineInputBorder(),
+                                prefixIcon: Icon(Icons.schedule),
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            TextField(
+                              controller: _indicationController,
+                              decoration: const InputDecoration(
+                                labelText: 'Indication',
+                                border: OutlineInputBorder(),
+                                prefixIcon: Icon(Icons.info_outline),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                    ],
+                    ),
                   ),
-                ),
+                  // Full-width Save Medication button at bottom
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(16),
+                    child: ElevatedButton(
+                      onPressed: _showSaveConfirmationDialog,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.blue,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 20),
+                        textStyle: const TextStyle(fontSize: 32, fontWeight: FontWeight.bold),
+                      ),
+                      child: const Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.save, size: 42),
+                          SizedBox(width: 8),
+                          Text('Save Medication'),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
               ),
+        ),
       ),
     );
   }
@@ -402,6 +509,7 @@ class _ImageCaptureScreenState extends State<ImageCaptureScreen> {
     _categoryController.dispose();
     _styleController.dispose();
     _valuationController.dispose();
+    _indicationController.dispose();
     super.dispose();
   }
 }

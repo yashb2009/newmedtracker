@@ -26,8 +26,16 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>NSCameraUsageDescription</key>
-	<string>This app requires camera access to scan and recognize images.</string>
+	<string>MedTracker uses your camera to scan and capture medication labels.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>MedTracker needs access to your photo library to select medication images.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>MedTracker may save captured medication images to your photo library.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>MedTracker requires microphone access when recording video of medications.</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>UILaunchStoryboardName</key>
